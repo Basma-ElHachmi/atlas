@@ -93,3 +93,63 @@ Pour le rendre plus rapide en exécution toutes les 5 minutes :
 En mode réel (`PLAN_B=0`), la sandbox Catalyst Center retourne un score de santé de `100` (aucun client ni incident). Avec `SEUIL_SANTE = 100`, la condition `100 < 100` est fausse et aucune alerte ne se déclenche. Le déclenchement de l'alerte a donc été prouvé :
 - en mode réel (`PLAN_B=0`) avec `SEUIL_SANTE = 101` (`captures/niveau2_seuil_101_reel.png`),
 - et en mode secours (`PLAN_B=1`) avec `SEUIL_SANTE = 100` (`captures/niveau2_seuil_100_planb.png`), où le score réseau est de `75`, un équipement est injoignable (`atlas-acc-02`) et deux incidents `P1`/`P2` sont actifs.
+
+
+## Niveau 3 . Configurer un routeur IOS XE par API
+
+## 1. Lancez `creer` deux fois. Quels codes HTTP obtenez-vous, et pourquoi sont-ils différents ?
+
+* **Observation réelle (mode Plan B – capture `captures/niveau3_creer_verifier_supprimer.png` / test double exécution) :**
+  En mode `PLAN_B=1` (utilisé car RESTCONF renvoie `404 Not Found` sur la sandbox), les deux exécutions de `python routeur.py creer` renvoient toutes les deux :
+  `Loopback174 : créée (HTTP 201) [MODE PLAN B]`
+  Cela est normal car le script en mode simulation ne conserve pas d'état entre deux exécutions.
+
+* **Comportement attendu en mode réel (RESTCONF `PUT` sur IOS XE) :**
+  * **1re exécution : `201 Created`** — l'interface `Loopback174` n'existait pas encore sur le routeur, elle est donc créée.
+  * **2e exécution : `204 No Content`** — l'interface `Loopback174` existe déjà. La méthode `PUT` étant **idempotente**, elle met à jour / remplace la ressource existante sans renvoyer de corps de réponse.
+
+---
+
+## 2. PUT, PATCH ou POST pour créer une interface : quelle différence ?
+
+* **`PUT` (Créer ou remplacer – idempotent) :**
+  Cible l'URI exacte de l'interface (`.../ietf-interfaces:interfaces/interface=Loopback174`). Si l'interface n'existe pas, elle est créée (`201 Created`) ; si elle existe déjà, elle est entièrement remplacée (`204 No Content`). Répéter la requête produit toujours le même état final.
+* **`PATCH` (Modifier partiellement) :**
+  Permet de ne modifier que certains attributs de l'interface (ex. uniquement `description`) sans toucher aux autres paramètres déjà configurés (`ip`, `enabled`, etc.).
+* **`POST` (Créer une ressource enfant – non idempotent) :**
+  Cible la collection parente (`.../ietf-interfaces:interfaces`). Il sert à créer une nouvelle entrée ; s'il est exécuté une seconde fois avec le même identifiant d'interface, il échoue généralement avec un code de conflit (`409 Conflict`).
+
+Dans le projet Atlas, **`PUT`** est choisi afin de cibler explicitement `Loopback174` et de garantir l'idempotence du script.
+
+---
+
+## 3. Comparez la Loopback lue en RESTCONF (JSON) et en NETCONF (XML) : est-ce le même modèle YANG ?
+
+**Oui, il s'agit exactement du même modèle YANG** (`ietf-interfaces` combiné à `ietf-ip`).
+
+En comparant la réponse RESTCONF (`JSON`, lue via `python routeur.py lire` / `planb/restconf_interfaces.json`) et la réponse NETCONF (`XML`, lue via `python routeur.py netconf`), on retrouve exactement les mêmes champs et la même hiérarchie de données :
+* `name`
+* `description`
+* `type` (`iana-if-type:softwareLoopback`)
+* `enabled`
+* `ietf-ip:ipv4` (`address` -> `ip`, `netmask`)
+
+La seule différence réside dans **l'encodage** et **le protocole de transport** :
+* **RESTCONF** : format **JSON** sur **HTTPS** (port `443`).
+* **NETCONF** : format **XML** sur **SSH** (port `830`).
+
+---
+
+## 4. Connectez-vous en SSH au routeur et tapez `show running-config interface Loopback174` : que voyez-vous ?
+
+* **Observation réelle (capture `captures/niveau3_ssh.png`) :**
+  La connexion SSH vers `devnetsandboxiosxec8k.cisco.com` (port `22`) atteint bien le routeur Catalyst 8000v, mais l'authentification échoue systématiquement avec `AuthenticationException: Authentication failed` malgré les identifiants exacts affichés dans `Access Details` de la sandbox DevNet (`elhachmi` / mot de passe fourni). Le test a été effectué avec `ssh` natif (CMD et terminal VS Code) ainsi qu'avec Python `paramiko` (`getpass`).
+
+* **Résultat attendu sur le routeur réel :**
+  * Comme l'action `creer` a été exécutée en mode `PLAN_B=1` (aucune modification envoyée au routeur réel), l'interface `Loopback174` n'existe pas dans la configuration active : la commande `show running-config interface Loopback174` renverrait `% Invalid input detected at '^' marker.` (ou une sortie vide).
+  * Si `creer` avait pu s'exécuter en mode réel (`PLAN_B=0`), le routeur afficherait :
+    ```text
+    interface Loopback174
+     description Projet Atlas - etudiant E74
+     ip address 10.10.174.1 255.255.255.0
+    ```
