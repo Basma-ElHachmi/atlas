@@ -29,16 +29,19 @@ def cmd_deployer(args):
     lb = routeur.nom_loopback()
     try:
         routeur.creer()
-        print(f"1/3 Routeur      : {lb} créée (ou déjà là)")
+        print(f"1/3 Routeur      : {lb} créée")
     except Exception as e:
         print(f"1/3 Routeur      : erreur ({e})")
 
-    # 2/3 Datacenter (Tenant ACI)
+    # 2/3 Datacenter (Tenant ACI) — vérification avant création
     session = None
     try:
         session = datacenter.connexion()
+        tenants_existants = datacenter.lister_tenants(session)
+        deja_la = TENANT in tenants_existants
         datacenter.deployer(session)
-        print(f"2/3 Datacenter   : {TENANT} créé (ou déjà là)")
+        statut_aci = "déjà là" if deja_la else "créé"
+        print(f"2/3 Datacenter   : {TENANT} {statut_aci}")
     except Exception as e:
         print(f"2/3 Datacenter   : erreur ({e})")
 
