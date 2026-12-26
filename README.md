@@ -35,3 +35,18 @@ python atlas.py nettoyer     # Supprimer la Loopback et le tenant ACI
 
 ## Mode Plan B
 Si les sandboxes Cisco ne sont pas disponibles (ou en mode hors-ligne), mettez PLAN_B=1 dans le fichier .env. L'outil utilisera automatiquement les réponses enregistrées dans le dossier planb/.
+
+## Panne de la sandbox constatée (Mode Plan B utilisé)
+Équipement concerné : Catalyst 8000 Always-On (devnetsandboxiosxec8k.cisco.com).
+
+Niveaux concernés :
+
+Niveau 3 (routeur.py) : effectué en mode PLAN_B=1 suite à l'indisponibilité de RESTCONF.
+
+Niveau 5 (atlas.py) : la partie Datacenter ACI (datacenter.py) a été testée en réel (PLAN_B=0), et la validation complète de bout en bout (incluant Loopback174) a été effectuée en PLAN_B=1.
+
+Date : 26/12/2026
+
+Message d'erreur : HTTP 404 Not Found (404 Client Error: Not Found for url: https://devnetsandboxiosxec8k.cisco.com/restconf/data/ietf-interfaces:interfaces).
+
+Preuves : voir les captures dans captures/niveau5_aide_et_deployer_live.png (mode réel ACI) et captures/niveau5_tests_planb.png (tests complets PLAN_B=1).
