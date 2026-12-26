@@ -33,7 +33,7 @@ def lire(chemin, token, fichier_planb=None):
 
 def equipements(token):
   """Récupère la liste des équipements du campus."""
-  return lire("/dna/intent/api/v1/network-device", token, "equipements")
+  return lire("/dna/intent/api/v1/network-device", token, "dnac_network_device.json")
 
 
 def principal():

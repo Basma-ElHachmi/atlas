@@ -8,19 +8,19 @@ SEUIL_SANTE = 80
 
 def sante_reseau(token):
     if PLAN_B:
-        return planb("network-health")
+        return planb("dnac_network_health.json")
     return lire("/dna/intent/api/v1/network-health", token)
 
 
 def sante_clients(token):
     if PLAN_B:
-        return planb("client-health")
+        return planb("dnac_client_health.json")
     return lire("/dna/intent/api/v1/client-health", token)
 
 
 def incidents_ouverts(token):
     if PLAN_B:
-        return planb("issues")
+        return planb("dnac_issues.json")
     return lire("/dna/intent/api/v1/issues", token)
 
 
@@ -100,7 +100,7 @@ def principal():
         for cat in ("ALL", "WIRED", "WIRELESS"):
             if cat in clients:
                 c = clients[cat]
-                score_txt = "aucun client" if c["score"] == -1 else f"{c['score']}/10"
+                score_txt = "aucun client" if c["score"] == -1 else f"{c['score']}/100"
                 lignes.append(f"- {cat} : {c['count']} client(s) (score : {score_txt})")
     else:
         lignes.append("- Aucune donnée client.")
