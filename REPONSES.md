@@ -153,3 +153,20 @@ La seule différence réside dans **l'encodage** et **le protocole de transport*
      description Projet Atlas - etudiant E74
      ip address 10.10.174.1 255.255.255.0
     ```
+
+
+    ## Niveau 4 — Datacenter SDN avec ACI
+
+1. **Lancer `deployer` deux fois :**
+   Les deux exécutions retournent `Atlas-E74 : déployé (HTTP 200)` sans erreur ni doublon. C'est une qualité appelée **idempotence** : on décrit un état souhaité (déclaratif), et si les objets existent déjà avec les mêmes paramètres, l'APIC ne crée rien de nouveau.
+
+2. **EPG fournisseur/consommateur et flux HTTP :**
+   - L'EPG **`db`** fournit (`fvRsProv`) le contrat `web-vers-db`.
+   - L'EPG **`web`** consomme (`fvRsCons`) le contrat `web-vers-db`.
+   - Un flux **HTTP** (TCP 80 ou 443) de `web` vers `db` est **bloqué**, car le contrat n'autorise que le filtre `postgresql` (TCP port `5432`) et ACI bloque tout le reste par défaut.
+
+3. **Lien entre l'interface web de l'APIC et le JSON :**
+   Chaque dossier/objet visible dans l'interface graphique (`Tenant`, `Application Profiles`, `Bridge Domains`, `VRFs`, `Contracts`) correspond directement à une classe et un objet de notre modèle JSON (`fvTenant`, `fvAp`, `fvAEPg`, `fvBD`, `fvCtx`, `vzBrCP`, etc.). L'interface web n'est qu'une vue graphique de l'arbre d'objets (DIT) de l'APIC.
+
+4. **Comparaison avec le Niveau 3 :**
+   Au Niveau 3 (IOS XE), on configure un équipement précis (approche impérative/unitaire). Ici (ACI), on décrit une **intention** réseau globale (application, EPGs, contrat autorisé) au contrôleur APIC, qui se charge ensuite de traduire et pousser la configuration sur l'ensemble du datacenter.
