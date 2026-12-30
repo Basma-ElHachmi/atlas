@@ -55,3 +55,17 @@ Note sur l'idempotence (Mode Plan B) : L'idempotence réelle (« déjà là ») 
 
 
 Mise à jour du 30/12/2026 (Validation LIVE) : La sandbox Catalyst 8000 est redevenue opérationnelle. L'ensemble des tests du Niveau 3 (creer HTTP 201, vérification SSH show running-config interface Loopback174, verifier RESTCONF et netconf sur le port 830) a été validé en mode réel (PLAN_B=0). Preuve : captures/niveau3_réel_complet.png.
+
+
+## Démonstration vidéo (Mode réel — `PLAN_B=0`)
+
+* **Lien de la vidéo (Google Drive) :** [Voir la démonstration complète](https://drive.google.com/file/d/1pPEL6VOCI84hwY2p36nZbto5eBaDxNCw/view?usp=sharing)
+* **Date d'enregistrement :** 30/12/2026
+* **Environnement :** Exécution réelle (`PLAN_B=0`) simultanément sur Cisco Catalyst 8000v Always on (RESTCONF) et Cisco ACI Simulator Always-On (APIC).
+* **Séquence démontrée :**
+  1. Présentation du dépôt GitHub (`README.md`, `reponses.md`, `captures/`)
+  2. `python atlas.py etat` (état initial avant déploiement)
+  3. `python atlas.py deployer` (déploiement complet de `Loopback174` et du tenant `Atlas-E74`)
+  4. `python atlas.py deployer` (vérification de l'idempotence : `Atlas-E74 déjà là`)
+  5. `python atlas.py etat` (vérification post-déploiement)
+  6. `python atlas.py nettoyer` (nettoyage complet : HTTP 204 / HTTP 200)
