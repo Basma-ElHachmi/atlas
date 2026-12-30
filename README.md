@@ -52,3 +52,6 @@ Message d'erreur : HTTP 404 Not Found (404 Client Error: Not Found for url: http
 Preuves : voir les captures dans captures/niveau5_aide_et_deployer_live.png (mode réel ACI) et captures/niveau5_tests_planb.png (tests complets PLAN_B=1).
 
 Note sur l'idempotence (Mode Plan B) : L'idempotence réelle (« déjà là ») a bien été validée sur la sandbox ACI réelle (voir `captures/niveau5_aide_et_deployer_live.png`, qui affiche `2/3 Datacenter : Atlas-E74 déjà là`). En `PLAN_B=1`, le script lit des réponses statiques du dossier `planb/` et ne conserve pas d'état, c'est pourquoi il affiche « créé » même à la deuxième exécution de `deployer`.
+
+
+Mise à jour du 30/12/2026 (Validation LIVE) : La sandbox Catalyst 8000 est redevenue opérationnelle. L'ensemble des tests du Niveau 3 (creer HTTP 201, vérification SSH show running-config interface Loopback174, verifier RESTCONF et netconf sur le port 830) a été validé en mode réel (PLAN_B=0). Preuve : captures/niveau3_réel_complet.png.

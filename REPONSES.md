@@ -142,20 +142,24 @@ La seule différence réside dans **l'encodage** et **le protocole de transport*
 
 ## 4. Connectez-vous en SSH au routeur et tapez `show running-config interface Loopback174` : que voyez-vous ?
 
-* **Observation réelle (capture `captures/niveau3_ssh.png`) :**
-  La connexion SSH vers `devnetsandboxiosxec8k.cisco.com` (port `22`) atteint bien le routeur Catalyst 8000v, mais l'authentification échoue systématiquement avec `AuthenticationException: Authentication failed` malgré les identifiants exacts affichés dans `Access Details` de la sandbox DevNet (`elhachmi` / mot de passe fourni). Le test a été effectué avec `ssh` natif (CMD et terminal VS Code) ainsi qu'avec Python `paramiko` (`getpass`).
-
-* **Résultat attendu sur le routeur réel :**
-  * Comme l'action `creer` a été exécutée en mode `PLAN_B=1` (aucune modification envoyée au routeur réel), l'interface `Loopback174` n'existe pas dans la configuration active : la commande `show running-config interface Loopback174` renverrait `% Invalid input detected at '^' marker.` (ou une sortie vide).
-  * Si `creer` avait pu s'exécuter en mode réel (`PLAN_B=0`), le routeur afficherait :
+* **Validation réelle (30/12/2026 — capture `captures/niveau3_réel_complet.png`) :**
+  Après réouverture d'une nouvelle session de la sandbox Catalyst 8000v, la connexion SSH vers `devnetsandboxiosxec8k.cisco.com` (port `22`) a réussi.
+  * **Avant création (`creer`) :** l'interface `Loopback174` n'existait pas dans la configuration active, la commande renvoyait `% Invalid input detected at '^' marker.` (confirmé par `show ip interface brief` qui n'affichait que `GigabitEthernet1` à `3`).
+  * **Après exécution de `python routeur.py creer` (HTTP 201) :** la commande `show running-config interface Loopback174` affiche exactement la configuration déployée via RESTCONF :
     ```text
     interface Loopback174
      description Projet Atlas - etudiant E74
-     ip address 10.10.174.1 255.255.255.0
+     ip address 10.100.74.1 255.255.255.255
+    end
     ```
 
+*(Note : lors du premier essai du 26/12/2026, l'authentification SSH échouait avec `AuthenticationException` — voir `captures/niveau3_ssh.png`.)*
 
-    ## Niveau 4 — Datacenter SDN avec ACI
+
+
+
+
+  ## Niveau 4 — Datacenter SDN avec ACI
 
 1. **Lancer `deployer` deux fois :**
    Les deux exécutions retournent `Atlas-E74 : déployé (HTTP 200)` sans erreur ni doublon. C'est une qualité appelée **idempotence** : on décrit un état souhaité (déclaratif), et si les objets existent déjà avec les mêmes paramètres, l'APIC ne crée rien de nouveau.
